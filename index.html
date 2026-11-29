@@ -285,50 +285,163 @@
   </footer>
 
   <script>
-    let stream = null;
 
-    async function startCamera() {
-      const status = document.getElementById("status");
-      const video = document.getElementById("camera");
-      const placeholder = document.getElementById("placeholder");
+let stream = null;
+let detecting = false;
 
-      if (!navigator.mediaDevices ||
-          !navigator.mediaDevices.getUserMedia) {
-        status.textContent =
-          "Camera access is unavailable. Open this website using HTTPS.";
-        return;
+const MODEL_URL =
+  "https://cdn.jsdelivr.net/gh/cgarciagl/face-api.js@0.22.2/weights";
+
+const emotionData = {
+  happy: ["😊", "Happy"],
+  sad: ["😢", "Sad"],
+  angry: ["😠", "Angry"],
+  fearful: ["😨", "Fear"],
+  disgusted: ["🤢", "Disgust"],
+  surprised: ["😲", "Surprise"],
+  neutral: ["😐", "Neutral"]
+};
+
+async function loadAIModel() {
+  const status = document.getElementById("status");
+
+  try {
+    status.textContent = "Loading AI emotion detection model...";
+
+    await Promise.all([
+      faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+      faceapi.nets.faceExpressionNet.loadFromUri(MODEL_URL)
+    ]);
+
+    status.textContent = "AI model loaded successfully!";
+    return true;
+
+  } catch (error) {
+    console.error("Model loading error:", error);
+    status.textContent =
+      "AI model failed to load. Check your internet connection.";
+    return false;
+  }
+}
+
+async function startCamera() {
+  const status = document.getElementById("status");
+  const video = document.getElementById("camera");
+  const placeholder = document.getElementById("placeholder");
+
+  if (!navigator.mediaDevices?.getUserMedia) {
+    status.textContent =
+      "Camera requires HTTPS or localhost.";
+    return;
+  }
+
+  try {
+    if (!await loadAIModel()) return;
+
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user" },
+      audio: false
+    });
+
+    video.srcObject = stream;
+    await video.play();
+
+    video.style.display = "block";
+    placeholder.style.display = "none";
+
+    detecting = true;
+    status.textContent = "Camera active. AI detection running.";
+
+    detectEmotion();
+
+  } catch (error) {
+    console.error(error);
+    status.textContent =
+      "Camera permission denied or camera unavailable.";
+  }
+}
+
+async function detectEmotion() {
+  if (!detecting) return;
+
+  const video = document.getElementById("camera");
+
+  if (video.readyState >= 2) {
+    try {
+      const result = await faceapi
+        .detectSingleFace(
+          video,
+          new faceapi.TinyFaceDetectorOptions({
+            inputSize: 224,
+            scoreThreshold: 0.4
+          })
+        )
+        .withFaceExpressions();
+
+      if (result) {
+        const expressions = result.expressions;
+
+        const emotion = Object.keys(expressions)
+          .reduce((a, b) =>
+            expressions[a] > expressions[b] ? a : b
+          );
+
+        const confidence =
+          Math.round(expressions[emotion] * 100);
+
+        const data = emotionData[emotion];
+
+        document.getElementById("emotionIcon").textContent =
+          data[0];
+
+        document.getElementById("emotionName").textContent =
+          data[1];
+
+        document.getElementById("emotionDescription").textContent =
+          "AI prediction confidence: " + confidence + "%";
+
+      } else {
+        document.getElementById("emotionIcon").textContent = "👀";
+        document.getElementById("emotionName").textContent =
+          "No Face Detected";
+
+        document.getElementById("emotionDescription").textContent =
+          "Please look directly at the camera.";
       }
 
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "user" },
-          audio: false
-        });
-
-        video.srcObject = stream;
-        video.style.display = "block";
-        placeholder.style.display = "none";
-
-        status.textContent =
-          "Camera is active. AI model integration is the next step.";
-
-      } catch (error) {
-        status.textContent =
-          "Camera permission was denied or the camera is unavailable.";
-      }
+    } catch (error) {
+      console.error("Detection error:", error);
     }
+  }
 
-    function stopCamera() {
-      if (stream) {
-        stream.getTracks().forEach(track => track.stop());
-        stream = null;
-      }
+  if (detecting) {
+    setTimeout(detectEmotion, 300);
+  }
+}
 
-      document.getElementById("camera").style.display = "none";
-      document.getElementById("placeholder").style.display = "block";
-      document.getElementById("status").textContent =
-        "Camera is currently inactive.";
-    }
+function stopCamera() {
+  detecting = false;
+
+  if (stream) {
+    stream.getTracks().forEach(track => track.stop());
+    stream = null;
+  }
+
+  const video = document.getElementById("camera");
+
+  video.srcObject = null;
+  video.style.display = "none";
+
+  document.getElementById("placeholder").style.display = "block";
+  document.getElementById("status").textContent =
+    "Camera is currently inactive.";
+
+  document.getElementById("emotionIcon").textContent = "😐";
+  document.getElementById("emotionName").textContent = "Neutral";
+  document.getElementById("emotionDescription").textContent =
+    "Ready to begin detection.";
+}
+
   </script>
 
 </body>
