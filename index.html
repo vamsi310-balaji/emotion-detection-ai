@@ -302,27 +302,37 @@ const emotionData = {
   neutral: ["😐", "Neutral"]
 };
 
+
 async function loadAIModel() {
   const status = document.getElementById("status");
 
+  const MODEL_URL =
+    "https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@master/weights";
+
   try {
-    status.textContent = "Loading AI emotion detection model...";
+    status.textContent = "Loading AI models...";
 
-    await Promise.all([
-      faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
-      faceapi.nets.faceExpressionNet.loadFromUri(MODEL_URL)
-    ]);
+    if (typeof faceapi === "undefined") {
+      throw new Error("Face API library not loaded");
+    }
 
-    status.textContent = "AI model loaded successfully!";
+    await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
+
+    await faceapi.nets.faceExpressionNet.loadFromUri(MODEL_URL);
+
+    status.textContent = "AI models loaded successfully!";
     return true;
 
   } catch (error) {
-    console.error("Model loading error:", error);
+    console.error("AI Model Error:", error);
+
     status.textContent =
-      "AI model failed to load. Check your internet connection.";
+      "AI model error: " + error.message;
+
     return false;
   }
 }
+
 
 async function startCamera() {
   const status = document.getElementById("status");
