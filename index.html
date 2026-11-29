@@ -284,7 +284,7 @@
     Emotion AI — Academic Project | AI & Machine Learning
   </footer>
 
- <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.js"></script>
+ <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
 
 <script>
   let stream = null;
@@ -313,8 +313,8 @@ const emotionData = {
 async function loadAIModel() {
   const status = document.getElementById("status");
 
-  const MODEL_URL =
-    "https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@master/weights";
+ const MODEL_URL =
+"https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/";
 
   try {
     status.textContent = "Loading AI models...";
