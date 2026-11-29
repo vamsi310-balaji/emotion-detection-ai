@@ -2,358 +2,409 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Emotion AI | Facial Emotion Detection</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emotion AI | Facial Emotion Detection</title>
 
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 
-    body {
-      font-family: Arial, sans-serif;
-      background: #080b18;
-      color: #f5f7ff;
-      min-height: 100vh;
-    }
+body {
+  font-family: Arial, sans-serif;
+  background: #080b18;
+  color: #f5f7ff;
+  min-height: 100vh;
+}
 
-    header {
-      padding: 20px 8%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid #252a43;
-    }
+header {
+  padding: 20px 8%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #252a43;
+}
 
-    .logo {
-      font-size: 24px;
-      font-weight: bold;
-      color: #8b9cff;
-    }
+.logo {
+  font-size: 24px;
+  font-weight: bold;
+  color: #8b9cff;
+}
 
-    header span {
-      color: #9ba3bd;
-      font-size: 14px;
-    }
+header span {
+  color: #9ba3bd;
+  font-size: 14px;
+}
 
-    main {
-      max-width: 1100px;
-      margin: auto;
-      padding: 55px 20px;
-    }
+main {
+  max-width: 1100px;
+  margin: auto;
+  padding: 50px 20px;
+}
 
-    .hero {
-      text-align: center;
-      margin-bottom: 40px;
-    }
+.hero {
+  text-align: center;
+  margin-bottom: 40px;
+}
 
-    .hero h1 {
-      font-size: clamp(30px, 5vw, 48px);
-      margin-bottom: 15px;
-    }
+.hero h1 {
+  font-size: clamp(30px, 5vw, 48px);
+  margin-bottom: 15px;
+}
 
-    .hero h1 span {
-      color: #8b9cff;
-    }
+.hero h1 span {
+  color: #8b9cff;
+}
 
-    .hero p {
-      color: #aab1c9;
-      line-height: 1.7;
-      max-width: 650px;
-      margin: auto;
-    }
+.hero p {
+  color: #aab1c9;
+  line-height: 1.7;
+  max-width: 650px;
+  margin: auto;
+}
 
-    .dashboard {
-      display: grid;
-      grid-template-columns: 1.4fr 1fr;
-      gap: 20px;
-    }
+.dashboard {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 20px;
+}
 
-    .card {
-      background: #11162a;
-      border: 1px solid #252d4b;
-      border-radius: 18px;
-      padding: 24px;
-    }
+.card {
+  background: #11162a;
+  border: 1px solid #252d4b;
+  border-radius: 18px;
+  padding: 24px;
+  min-width: 0;
+}
 
-    h2 {
-      font-size: 20px;
-      margin-bottom: 20px;
-    }
+h2 {
+  font-size: 20px;
+  margin-bottom: 20px;
+}
 
-    .camera-box {
-      background: #080b18;
-      border: 1px dashed #424b70;
-      border-radius: 12px;
-      min-height: 250px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      margin-bottom: 20px;
-    }
+.camera-box {
+  background: #080b18;
+  border: 1px dashed #424b70;
+  border-radius: 12px;
+  min-height: 250px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
 
-    video {
-      width: 100%;
-      display: none;
-      transform: scaleX(-1);
-    }
+video {
+  width: 100%;
+  display: none;
+  transform: scaleX(-1);
+}
 
-    .camera-placeholder {
-      color: #8b93af;
-      text-align: center;
-      padding: 20px;
-      line-height: 1.8;
-    }
+.camera-placeholder {
+  color: #8b93af;
+  text-align: center;
+  padding: 20px;
+  line-height: 1.8;
+}
 
-    .camera-placeholder .emoji {
-      font-size: 55px;
-      display: block;
-    }
+.emoji {
+  font-size: 55px;
+  display: block;
+}
 
-    button {
-      background: #6578f5;
-      color: white;
-      border: none;
-      border-radius: 9px;
-      padding: 13px 20px;
-      font-size: 15px;
-      cursor: pointer;
-      font-weight: bold;
-    }
+button {
+  background: #6578f5;
+  color: white;
+  border: none;
+  border-radius: 9px;
+  padding: 13px 20px;
+  font-size: 15px;
+  cursor: pointer;
+  font-weight: bold;
+  margin: 3px;
+}
 
-    button:hover {
-      background: #7b8aff;
-    }
+button:hover {
+  background: #7b8aff;
+}
 
-    .secondary {
-      background: #252d4b;
-      margin-left: 8px;
-    }
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
 
-    .status {
-      color: #aab1c9;
-      font-size: 13px;
-      margin-top: 15px;
-      line-height: 1.6;
-    }
+.secondary {
+  background: #252d4b;
+}
 
-    .emotion-result {
-      background: #080b18;
-      border-radius: 12px;
-      padding: 25px;
-      text-align: center;
-      margin-bottom: 20px;
-    }
+.status {
+  color: #aab1c9;
+  font-size: 13px;
+  margin-top: 15px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
 
-    .emotion-icon {
-      font-size: 65px;
-      margin-bottom: 10px;
-    }
+.emotion-result {
+  background: #080b18;
+  border-radius: 12px;
+  padding: 25px;
+  text-align: center;
+  margin-bottom: 20px;
+}
 
-    .emotion-name {
-      font-size: 30px;
-      color: #8b9cff;
-      font-weight: bold;
-    }
+.emotion-icon {
+  font-size: 65px;
+  margin-bottom: 10px;
+}
 
-    .emotion-result p {
-      color: #aab1c9;
-      margin-top: 10px;
-    }
+.emotion-name {
+  font-size: 30px;
+  color: #8b9cff;
+  font-weight: bold;
+}
 
-    .emotion-list {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
+.emotion-result p {
+  color: #aab1c9;
+  margin-top: 10px;
+}
 
-    .emotion-item {
-      background: #080b18;
-      border: 1px solid #252d4b;
-      padding: 12px;
-      border-radius: 9px;
-      font-size: 14px;
-    }
+.emotion-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
 
-    footer {
-      text-align: center;
-      color: #77809d;
-      padding: 30px 15px;
-      font-size: 13px;
-    }
+.emotion-item {
+  background: #080b18;
+  border: 1px solid #252d4b;
+  padding: 12px;
+  border-radius: 9px;
+  font-size: 14px;
+}
 
-    @media (max-width: 700px) {
-      .dashboard {
-        grid-template-columns: 1fr;
-      }
+footer {
+  text-align: center;
+  color: #77809d;
+  padding: 30px 15px;
+  font-size: 13px;
+}
 
-      header {
-        padding: 18px 20px;
-      }
+@media(max-width:700px) {
+  .dashboard {
+    grid-template-columns: 1fr;
+  }
 
-      main {
-        padding-top: 35px;
-      }
+  header {
+    padding: 18px 20px;
+  }
 
-      .card {
-        padding: 18px;
-      }
+  header span {
+    font-size: 11px;
+  }
 
-      .secondary {
-        margin-left: 0;
-        margin-top: 10px;
-      }
-    }
-  </style>
+  main {
+    padding-top: 35px;
+  }
+
+  .card {
+    padding: 18px;
+  }
+}
+</style>
 </head>
 
 <body>
 
-  <header>
-    <div class="logo">EMOTION AI</div>
-    <span>AI Facial Emotion Project</span>
-  </header>
+<header>
+  <div class="logo">EMOTION AI</div>
+  <span>AI Facial Emotion Project</span>
+</header>
 
-  <main>
-    <section class="hero">
-      <h1>Understand Emotions with <span>AI</span></h1>
-      <p>
-        An intelligent facial emotion recognition interface
-        developed using Artificial Intelligence and Computer Vision.
-      </p>
-    </section>
+<main>
 
-    <section class="dashboard">
+<section class="hero">
+  <h1>Understand Emotions with <span>AI</span></h1>
+  <p>
+    An intelligent facial expression recognition interface
+    developed using Artificial Intelligence and Computer Vision.
+  </p>
+</section>
 
-      <div class="card">
-        <h2>📷 Camera Detection</h2>
+<section class="dashboard">
 
-        <div class="camera-box">
-          <div class="camera-placeholder" id="placeholder">
-            <span class="emoji">📸</span>
-            Camera preview will appear here
-          </div>
-          <video id="camera" autoplay playsinline></video>
-        </div>
+<div class="card">
+  <h2>📷 Camera Detection</h2>
 
-        <button id="startButton" onclick="startCamera()">
-          Start Camera
-        </button>
+  <div class="camera-box">
+    <div class="camera-placeholder" id="placeholder">
+      <span class="emoji">📸</span>
+      Camera preview will appear here
+    </div>
 
-        <button class="secondary" onclick="stopCamera()">
-          Stop Camera
-        </button>
+    <video id="camera" autoplay playsinline muted></video>
+  </div>
 
-        <p class="status" id="status">
-          Camera is currently inactive.
-        </p>
-      </div>
+  <button id="startButton">Start Camera</button>
+  <button class="secondary" id="stopButton">Stop Camera</button>
 
-      <div class="card">
-        <h2>🧠 Emotion Results</h2>
+  <p class="status" id="status">
+    Camera is currently inactive.
+  </p>
+</div>
 
-        <div class="emotion-result">
-          <div class="emotion-icon" id="emotionIcon">😐</div>
-          <div class="emotion-name" id="emotionName">
-            Neutral
-          </div>
-          <p id="emotionDescription">
-            Ready to begin detection.
-          </p>
-        </div>
+<div class="card">
+  <h2>🧠 Emotion Results</h2>
 
-        <div class="emotion-list">
-          <div class="emotion-item">😊 Happy</div>
-          <div class="emotion-item">😢 Sad</div>
-          <div class="emotion-item">😠 Angry</div>
-          <div class="emotion-item">😨 Fear</div>
-          <div class="emotion-item">😲 Surprise</div>
-          <div class="emotion-item">🤢 Disgust</div>
-          <div class="emotion-item">😐 Neutral</div>
-        </div>
-      </div>
+  <div class="emotion-result">
+    <div class="emotion-icon" id="emotionIcon">😐</div>
 
-    </section>
-  </main>
+    <div class="emotion-name" id="emotionName">
+      Neutral
+    </div>
 
-  <footer>
-    Emotion AI — Academic Project | AI & Machine Learning
-  </footer>
+    <p id="emotionDescription">
+      Ready to begin detection.
+    </p>
+  </div>
 
- <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
+  <div class="emotion-list" id="emotionList">
+    <div class="emotion-item">😊 Happy: --</div>
+    <div class="emotion-item">😢 Sad: --</div>
+    <div class="emotion-item">😠 Angry: --</div>
+    <div class="emotion-item">😨 Fear: --</div>
+    <div class="emotion-item">😲 Surprise: --</div>
+    <div class="emotion-item">🤢 Disgust: --</div>
+    <div class="emotion-item">😐 Neutral: --</div>
+  </div>
+</div>
+
+</section>
+</main>
+
+<footer>
+Emotion AI — Academic Project | AI & Machine Learning
+</footer>
 
 <script>
-  let stream = null;
-  let detecting = false;
-
-  // Keep all your existing functions here
-</script>
-  
-let stream = null;
-let detecting = false;
+const LIBRARY_URLS = [
+  "https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js",
+  "https://unpkg.dev/@vladmandic/face-api/dist/face-api.js"
+];
 
 const MODEL_URL =
-  "https://cdn.jsdelivr.net/gh/cgarciagl/face-api.js@0.22.2/weights";
+  "https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/";
 
-const emotionData = {
+const video = document.getElementById("camera");
+const statusText = document.getElementById("status");
+const startButton = document.getElementById("startButton");
+
+let stream = null;
+let detecting = false;
+let modelsLoaded = false;
+let loadingPromise = null;
+
+const emotions = {
   happy: ["😊", "Happy"],
   sad: ["😢", "Sad"],
   angry: ["😠", "Angry"],
   fearful: ["😨", "Fear"],
-  disgusted: ["🤢", "Disgust"],
   surprised: ["😲", "Surprise"],
+  disgusted: ["🤢", "Disgust"],
   neutral: ["😐", "Neutral"]
 };
 
+// Load library with CDN fallback
+function loadLibrary(url) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
 
+    script.src = url;
+    script.onload = () => {
+      if (window.faceapi) {
+        resolve();
+      } else {
+        reject(new Error("Face API global was not created."));
+      }
+    };
+
+    script.onerror = () => {
+      reject(new Error("Could not load library from " + url));
+    };
+
+    document.head.appendChild(script);
+  });
+}
+
+async function initializeLibrary() {
+  if (window.faceapi) return;
+
+  let lastError;
+
+  for (const url of LIBRARY_URLS) {
+    try {
+      statusText.textContent = "Loading AI library...";
+      await loadLibrary(url);
+      return;
+    } catch (error) {
+      console.error(error);
+      lastError = error;
+    }
+  }
+
+  throw lastError || new Error("AI library unavailable.");
+}
+
+// Load pretrained AI models
 async function loadAIModel() {
-  const status = document.getElementById("status");
+  if (modelsLoaded) return true;
 
- const MODEL_URL =
-"https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/";
+  if (loadingPromise) return loadingPromise;
+
+  loadingPromise = (async () => {
+    await initializeLibrary();
+
+    statusText.textContent = "Loading emotion models...";
+
+    await Promise.all([
+      faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+      faceapi.nets.faceExpressionNet.loadFromUri(MODEL_URL)
+    ]);
+
+    modelsLoaded = true;
+    return true;
+  })();
 
   try {
-    status.textContent = "Loading AI models...";
-
-    if (typeof faceapi === "undefined") {
-      throw new Error("Face API library not loaded");
-    }
-
-    await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
-
-    await faceapi.nets.faceExpressionNet.loadFromUri(MODEL_URL);
-
-    status.textContent = "AI models loaded successfully!";
+    await loadingPromise;
     return true;
-
   } catch (error) {
     console.error("AI Model Error:", error);
-
-    status.textContent =
-      "AI model error: " + error.message;
-
-    return false;
+    throw error;
+  } finally {
+    loadingPromise = null;
   }
 }
 
-
+// Start webcam
 async function startCamera() {
-  const status = document.getElementById("status");
-  const video = document.getElementById("camera");
-  const placeholder = document.getElementById("placeholder");
+  if (detecting) return;
 
-  if (!navigator.mediaDevices?.getUserMedia) {
-    status.textContent =
-      "Camera requires HTTPS or localhost.";
-    return;
-  }
+  startButton.disabled = true;
 
   try {
-    if (!await loadAIModel()) return;
+    statusText.textContent = "Checking camera permission...";
+
+    if (!navigator.mediaDevices?.getUserMedia) {
+      throw new Error("Camera requires HTTPS or localhost.");
+    }
+
+    await loadAIModel();
+
+    statusText.textContent = "Opening camera...";
 
     stream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: "user" },
@@ -364,27 +415,34 @@ async function startCamera() {
     await video.play();
 
     video.style.display = "block";
-    placeholder.style.display = "none";
+
+    document.getElementById("placeholder").style.display = "none";
 
     detecting = true;
-    status.textContent = "Camera active. AI detection running.";
+
+    statusText.textContent =
+      "Camera active. AI detection running.";
 
     detectEmotion();
 
   } catch (error) {
     console.error(error);
-    status.textContent =
-      "Camera permission denied or camera unavailable.";
+
+    statusText.textContent =
+      "Error: " + error.message;
+
+    stopCamera();
+  } finally {
+    startButton.disabled = false;
   }
 }
 
+// Detect facial expressions
 async function detectEmotion() {
   if (!detecting) return;
 
-  const video = document.getElementById("camera");
-
-  if (video.readyState >= 2) {
-    try {
+  try {
+    if (video.readyState >= 2) {
       const result = await faceapi
         .detectSingleFace(
           video,
@@ -394,6 +452,8 @@ async function detectEmotion() {
           })
         )
         .withFaceExpressions();
+
+      if (!detecting) return;
 
       if (result) {
         const expressions = result.expressions;
@@ -406,7 +466,7 @@ async function detectEmotion() {
         const confidence =
           Math.round(expressions[emotion] * 100);
 
-        const data = emotionData[emotion];
+        const data = emotions[emotion];
 
         document.getElementById("emotionIcon").textContent =
           data[0];
@@ -415,20 +475,24 @@ async function detectEmotion() {
           data[1];
 
         document.getElementById("emotionDescription").textContent =
-          "AI prediction confidence: " + confidence + "%";
+          "Prediction confidence: " + confidence + "%";
+
+        updateEmotionList(expressions);
 
       } else {
         document.getElementById("emotionIcon").textContent = "👀";
+
         document.getElementById("emotionName").textContent =
           "No Face Detected";
 
         document.getElementById("emotionDescription").textContent =
-          "Please look directly at the camera.";
+          "Please look towards the camera.";
       }
-
-    } catch (error) {
-      console.error("Detection error:", error);
     }
+  } catch (error) {
+    console.error("Detection error:", error);
+    statusText.textContent =
+      "Detection error: " + error.message;
   }
 
   if (detecting) {
@@ -436,6 +500,26 @@ async function detectEmotion() {
   }
 }
 
+// Display all emotion percentages
+function updateEmotionList(expressions) {
+  const list = document.getElementById("emotionList");
+
+  list.innerHTML = Object.entries(emotions)
+    .map(([key, data]) => {
+      const percent = Math.round(
+        (expressions[key] || 0) * 100
+      );
+
+      return `
+        <div class="emotion-item">
+          ${data[0]} ${data[1]}: ${percent}%
+        </div>
+      `;
+    })
+    .join("");
+}
+
+// Stop webcam
 function stopCamera() {
   detecting = false;
 
@@ -444,23 +528,26 @@ function stopCamera() {
     stream = null;
   }
 
-  const video = document.getElementById("camera");
-
   video.srcObject = null;
   video.style.display = "none";
 
   document.getElementById("placeholder").style.display = "block";
-  document.getElementById("status").textContent =
-    "Camera is currently inactive.";
 
   document.getElementById("emotionIcon").textContent = "😐";
   document.getElementById("emotionName").textContent = "Neutral";
+
   document.getElementById("emotionDescription").textContent =
     "Ready to begin detection.";
+
+  statusText.textContent = "Camera is currently inactive.";
 }
 
-  </script>
+startButton.addEventListener("click", startCamera);
+
+document.getElementById("stopButton")
+  .addEventListener("click", stopCamera);
+
+</script>
 
 </body>
 </html>
-
