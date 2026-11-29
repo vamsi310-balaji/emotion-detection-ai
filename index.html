@@ -1,1 +1,336 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Emotion AI | Facial Emotion Detection</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #080b18;
+      color: #f5f7ff;
+      min-height: 100vh;
+    }
+
+    header {
+      padding: 20px 8%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #252a43;
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: bold;
+      color: #8b9cff;
+    }
+
+    header span {
+      color: #9ba3bd;
+      font-size: 14px;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: auto;
+      padding: 55px 20px;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .hero h1 {
+      font-size: clamp(30px, 5vw, 48px);
+      margin-bottom: 15px;
+    }
+
+    .hero h1 span {
+      color: #8b9cff;
+    }
+
+    .hero p {
+      color: #aab1c9;
+      line-height: 1.7;
+      max-width: 650px;
+      margin: auto;
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 20px;
+    }
+
+    .card {
+      background: #11162a;
+      border: 1px solid #252d4b;
+      border-radius: 18px;
+      padding: 24px;
+    }
+
+    h2 {
+      font-size: 20px;
+      margin-bottom: 20px;
+    }
+
+    .camera-box {
+      background: #080b18;
+      border: 1px dashed #424b70;
+      border-radius: 12px;
+      min-height: 250px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    video {
+      width: 100%;
+      display: none;
+      transform: scaleX(-1);
+    }
+
+    .camera-placeholder {
+      color: #8b93af;
+      text-align: center;
+      padding: 20px;
+      line-height: 1.8;
+    }
+
+    .camera-placeholder .emoji {
+      font-size: 55px;
+      display: block;
+    }
+
+    button {
+      background: #6578f5;
+      color: white;
+      border: none;
+      border-radius: 9px;
+      padding: 13px 20px;
+      font-size: 15px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background: #7b8aff;
+    }
+
+    .secondary {
+      background: #252d4b;
+      margin-left: 8px;
+    }
+
+    .status {
+      color: #aab1c9;
+      font-size: 13px;
+      margin-top: 15px;
+      line-height: 1.6;
+    }
+
+    .emotion-result {
+      background: #080b18;
+      border-radius: 12px;
+      padding: 25px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .emotion-icon {
+      font-size: 65px;
+      margin-bottom: 10px;
+    }
+
+    .emotion-name {
+      font-size: 30px;
+      color: #8b9cff;
+      font-weight: bold;
+    }
+
+    .emotion-result p {
+      color: #aab1c9;
+      margin-top: 10px;
+    }
+
+    .emotion-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .emotion-item {
+      background: #080b18;
+      border: 1px solid #252d4b;
+      padding: 12px;
+      border-radius: 9px;
+      font-size: 14px;
+    }
+
+    footer {
+      text-align: center;
+      color: #77809d;
+      padding: 30px 15px;
+      font-size: 13px;
+    }
+
+    @media (max-width: 700px) {
+      .dashboard {
+        grid-template-columns: 1fr;
+      }
+
+      header {
+        padding: 18px 20px;
+      }
+
+      main {
+        padding-top: 35px;
+      }
+
+      .card {
+        padding: 18px;
+      }
+
+      .secondary {
+        margin-left: 0;
+        margin-top: 10px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="logo">EMOTION AI</div>
+    <span>AI Facial Emotion Project</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Understand Emotions with <span>AI</span></h1>
+      <p>
+        An intelligent facial emotion recognition interface
+        developed using Artificial Intelligence and Computer Vision.
+      </p>
+    </section>
+
+    <section class="dashboard">
+
+      <div class="card">
+        <h2>📷 Camera Detection</h2>
+
+        <div class="camera-box">
+          <div class="camera-placeholder" id="placeholder">
+            <span class="emoji">📸</span>
+            Camera preview will appear here
+          </div>
+          <video id="camera" autoplay playsinline></video>
+        </div>
+
+        <button id="startButton" onclick="startCamera()">
+          Start Camera
+        </button>
+
+        <button class="secondary" onclick="stopCamera()">
+          Stop Camera
+        </button>
+
+        <p class="status" id="status">
+          Camera is currently inactive.
+        </p>
+      </div>
+
+      <div class="card">
+        <h2>🧠 Emotion Results</h2>
+
+        <div class="emotion-result">
+          <div class="emotion-icon" id="emotionIcon">😐</div>
+          <div class="emotion-name" id="emotionName">
+            Neutral
+          </div>
+          <p id="emotionDescription">
+            Ready to begin detection.
+          </p>
+        </div>
+
+        <div class="emotion-list">
+          <div class="emotion-item">😊 Happy</div>
+          <div class="emotion-item">😢 Sad</div>
+          <div class="emotion-item">😠 Angry</div>
+          <div class="emotion-item">😨 Fear</div>
+          <div class="emotion-item">😲 Surprise</div>
+          <div class="emotion-item">🤢 Disgust</div>
+          <div class="emotion-item">😐 Neutral</div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <footer>
+    Emotion AI — Academic Project | AI & Machine Learning
+  </footer>
+
+  <script>
+    let stream = null;
+
+    async function startCamera() {
+      const status = document.getElementById("status");
+      const video = document.getElementById("camera");
+      const placeholder = document.getElementById("placeholder");
+
+      if (!navigator.mediaDevices ||
+          !navigator.mediaDevices.getUserMedia) {
+        status.textContent =
+          "Camera access is unavailable. Open this website using HTTPS.";
+        return;
+      }
+
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user" },
+          audio: false
+        });
+
+        video.srcObject = stream;
+        video.style.display = "block";
+        placeholder.style.display = "none";
+
+        status.textContent =
+          "Camera is active. AI model integration is the next step.";
+
+      } catch (error) {
+        status.textContent =
+          "Camera permission was denied or the camera is unavailable.";
+      }
+    }
+
+    function stopCamera() {
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        stream = null;
+      }
+
+      document.getElementById("camera").style.display = "none";
+      document.getElementById("placeholder").style.display = "block";
+      document.getElementById("status").textContent =
+        "Camera is currently inactive.";
+    }
+  </script>
+
+</body>
+</html>
+
